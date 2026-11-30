@@ -1,11 +1,11 @@
-/* Катушкаға неше метр сым оралған? · виртуалды зертхана (10.4) */
+/* How many metres of wire are on the coil? · CurrentLab virtual lab 10.4 */
 (function () {
   'use strict';
 
-  // ---------- Деректер (Excel кестесінен) ----------
+  // ---------- Data (from the Excel sheet) ----------
   var MAT = {
-    cu: { name: 'мыс', rho: 1.7e-8, D: 8600, alpha: 0.0043, grad: 'url(#g-cu)', rhoTxt: '1,7·10⁻⁸ Ом·м', aTxt: '0,0043 К⁻¹' },
-    al: { name: 'алюминий', rho: 2.8e-8, D: 2700, alpha: 0.0042, grad: 'url(#g-al)', rhoTxt: '2,8·10⁻⁸ Ом·м', aTxt: '0,0042 К⁻¹' }
+    cu: { name: 'copper', rho: 1.7e-8, D: 8600, alpha: 0.0043, grad: 'url(#g-cu)', rhoTxt: '1.7·10⁻⁸ Ω·m', aTxt: '0.0043 K⁻¹' },
+    al: { name: 'aluminium', rho: 2.8e-8, D: 2700, alpha: 0.0042, grad: 'url(#g-al)', rhoTxt: '2.8·10⁻⁸ Ω·m', aTxt: '0.0042 K⁻¹' }
   };
   var COILS = [
     { n: 1, mat: 'cu', R: 10.8, m: 3.41 },
@@ -17,15 +17,15 @@
   COILS.forEach(function (c) {
     var M = MAT[c.mat];
     c.l = Math.sqrt(c.R * c.m / (M.rho * M.D));
-    c.d = Math.sqrt(4 * c.m / (Math.PI * M.D * c.l)) * 1000; // мм
+    c.d = Math.sqrt(4 * c.m / (Math.PI * M.D * c.l)) * 1000; // mm
     c.size = 0.62 + 0.38 * Math.sqrt(c.m / 4.32);
   });
   var TOL = 2; // %
   var MAXROWS = 12;
 
-  // ---------- Күй ----------
+  // ---------- State ----------
   var S = {
-    active: null,      // таңдалған катушка нөмірі
+    active: null,      // number of the selected coil
     loc: 'shelf',      // 'bench' | 'scale'
     U: 0,
     closed: false,
@@ -36,29 +36,29 @@
     everClosed: false,
     sound: true
   };
-  var KEY = 'current-lab-v1';
+  var KEY = 'current-lab-v2';
   try {
     var saved = JSON.parse(localStorage.getItem(KEY) || 'null');
     if (saved) {
       S.journal = saved.journal || {}; S.mass = saved.mass || {}; S.solved = saved.solved || {};
       S.sound = saved.sound !== false;
     }
-  } catch (e) { /* сақтау қолжетімсіз */ }
+  } catch (e) { /* storage unavailable */ }
   function save() {
     try { localStorage.setItem(KEY, JSON.stringify({ journal: S.journal, mass: S.mass, solved: S.solved, sound: S.sound })); } catch (e) {}
   }
 
-  // ---------- Көмекші ----------
+  // ---------- Helpers ----------
   var $ = function (id) { return document.getElementById(id); };
   var SVGNS = 'http://www.w3.org/2000/svg';
-  function fmt(x, d) { return x.toFixed(d).replace('.', ','); }
+  function fmt(x, d) { return x.toFixed(d); }
   function gauss() { var u = 1 - Math.random(), v = Math.random(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v); }
   function jitter(k) { return 1 + Math.max(-2.5, Math.min(2.5, gauss())) * k; }
   function coil(n) { return COILS[n - 1]; }
   function parseNum(s) { s = String(s || '').trim().replace(/\s/g, '').replace(',', '.'); return s === '' ? NaN : Number(s); }
   function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
 
-  // ---------- Дыбыс ----------
+  // ---------- Sound ----------
   var AC = null;
   function ctx() {
     if (!S.sound) return null;
@@ -91,7 +91,7 @@
     tick: function () { noise(0.02, 3000, 0.25, 4); }
   };
 
-  // ---------- Катушка суреті ----------
+  // ---------- Coil drawing ----------
   function spool(c, opts) {
     opts = opts || {};
     var M = MAT[c.mat];
@@ -120,8 +120,8 @@
            '<g transform="rotate(-7 70 66)"><path d="M30 44 H108 L116 54 V84 H22 V54 Z" fill="#f4ead1" stroke="#8a7458" stroke-width="1"/>' +
            '<circle cx="38" cy="52" r="3" fill="#2a1c12" opacity=".6"/>';
       if (sol) {
-        s += '<text x="70" y="66" text-anchor="middle" class="svg-tag">l ≈ ' + esc(sol.l) + ' м</text>' +
-             '<text x="70" y="81" text-anchor="middle" class="svg-tag">d ≈ ' + esc(sol.d) + ' мм</text>';
+        s += '<text x="70" y="66" text-anchor="middle" class="svg-tag">l ≈ ' + esc(sol.l) + ' m</text>' +
+             '<text x="70" y="81" text-anchor="middle" class="svg-tag">d ≈ ' + esc(sol.d) + ' mm</text>';
       } else {
         s += '<text x="70" y="78" text-anchor="middle" class="svg-tag" style="font-size:30px;fill:#a8261c">?</text>';
       }
@@ -130,28 +130,28 @@
     return s;
   }
 
-  // ---------- Сөре ----------
+  // ---------- Shelf ----------
   function renderShelf() {
     var el = $('shelf'), html = '';
     COILS.forEach(function (c) {
       var out = S.active === c.n;
       var sc = c.size * 0.95, W = 150 * sc, H = 100 * sc;
       var tx = (150 - W) / 2 + 10, ty = 128 - H;
-      var label = 'Катушка №' + c.n + ', ' + MAT[c.mat].name + (S.solved[c.n] ? ', шешілген' : '') + (out ? (S.loc === 'scale' ? ', таразыда' : ', үстелде') : '');
+      var label = 'Coil #' + c.n + ', ' + MAT[c.mat].name + (S.solved[c.n] ? ', solved' : '') + (out ? (S.loc === 'scale' ? ', on the scales' : ', on the bench') : '');
       html += '<button type="button" class="coil-btn' + (out ? ' is-out' : '') + '" data-coil="' + c.n + '" aria-label="' + esc(label) + '" aria-pressed="' + out + '">' +
-        '<span class="coil-name">№' + c.n + ' · ' + MAT[c.mat].name + '</span>' +
+        '<span class="coil-name">#' + c.n + ' · ' + MAT[c.mat].name + '</span>' +
         '<svg viewBox="0 0 170 132" width="100%" height="132" aria-hidden="true">';
       if (out) {
         html += '<rect x="' + tx + '" y="' + ty + '" width="' + W + '" height="' + H + '" rx="6" fill="none" stroke="#e9d9b8" stroke-width="1.5" stroke-dasharray="5 5" opacity=".6"/>';
       } else {
         html += '<g transform="translate(' + tx + ' ' + ty + ') scale(' + sc + ')">' + spool(c, { tag: true }) + '</g>';
       }
-      html += '</svg>' + (out ? '<span class="slot-label">' + (S.loc === 'scale' ? 'таразыда' : 'үстелде') + '</span>' : '') + '</button>';
+      html += '</svg>' + (out ? '<span class="slot-label">' + (S.loc === 'scale' ? 'on the scales' : 'on the bench') + '</span>' : '') + '</button>';
     });
     el.innerHTML = html;
   }
 
-  // ---------- Шкалалар ----------
+  // ---------- Dials ----------
   function polar(cx, cy, r, deg) { var a = deg * Math.PI / 180; return [cx + r * Math.sin(a), cy - r * Math.cos(a)]; }
   function buildDial(g, max, major, minorN, dec) {
     var s = '', R = 100, cx = 80, cy = 128;
@@ -163,7 +163,7 @@
       s += '<line x1="' + p1[0].toFixed(1) + '" y1="' + p1[1].toFixed(1) + '" x2="' + p2[0].toFixed(1) + '" y2="' + p2[1].toFixed(1) + '" stroke="#2a1c12" stroke-width="' + (isMaj ? 1.6 : .9) + '"/>';
       if (isMaj) { var t = polar(cx, cy, R - 24, a); s += '<text x="' + t[0].toFixed(1) + '" y="' + (t[1] + 4).toFixed(1) + '" text-anchor="middle" class="svg-tick">' + (i === 0 ? '0' : fmt(v, dec)) + '</text>'; }
     }
-    // қызыл аймақ
+    // red zone
     s += '<path d="M' + polar(cx, cy, R + 3, 44).join(' ') + ' A' + (R + 3) + ' ' + (R + 3) + ' 0 0 1 ' + polar(cx, cy, R + 3, 50).join(' ') + '" fill="none" stroke="#a8261c" stroke-width="3"/>';
     g.innerHTML = s;
   }
@@ -191,7 +191,7 @@
     else buildDial($('ammScale'), 0.25, 0.05, 5, 2);
   }
 
-  // ---------- Тілдер (анимация) ----------
+  // ---------- Needles (animation) ----------
   var needles = {
     amm: { el: null, cx: 80, cy: 128, cur: -50, vel: 0, target: -50 },
     volt: { el: null, cx: 80, cy: 128, cur: -50, vel: 0, target: -50 },
@@ -210,7 +210,7 @@
     requestAnimationFrame(animate);
   }
 
-  // ---------- Физика ----------
+  // ---------- Physics ----------
   function Rt(c) { return c.R * (1 + MAT[c.mat].alpha * (S.temp - 20)); }
   function reading() {
     var c = S.active ? coil(S.active) : null;
@@ -226,14 +226,14 @@
   }
   function freshNoise() { S.noiseI = jitter(0.004); S.noiseV = jitter(0.0015); }
 
-  // ---------- Сызу ----------
+  // ---------- Rendering ----------
   function renderBench() {
     var g = $('benchCoil'), c = S.active ? coil(S.active) : null;
     if (c && S.loc === 'bench') {
       g.innerHTML = '<g transform="translate(765 320)" filter="url(#f-shadow)" class="' + (S.temp === 80 ? 'coil-hot' : '') + '">' + spool(c, { leads: true }) + '</g>';
     } else {
       g.innerHTML = '<rect x="765" y="320" width="150" height="100" rx="6" fill="rgba(42,28,18,.08)" stroke="#3b2410" stroke-width="1.5" stroke-dasharray="6 6"/>' +
-        '<text x="840" y="375" text-anchor="middle" class="svg-label" fill="#3b2410">' + (c ? 'КАТУШКА ТАРАЗЫДА' : 'КАТУШКА ЖОҚ') + '</text>' +
+        '<text x="840" y="375" text-anchor="middle" class="svg-label" fill="#3b2410">' + (c ? 'COIL IS ON THE SCALES' : 'NO COIL') + '</text>' +
         clip(782, 310) + clip(898, 310);
     }
   }
@@ -251,7 +251,7 @@
   function update() {
     var r = reading(), c = S.active ? coil(S.active) : null;
 
-    // тілдер
+    // needles
     var ammMax = S.range;
     needles.amm.target = r.over ? 56 : -50 + 100 * Math.min(r.I / ammMax, 1.03);
     needles.volt.target = -50 + 100 * Math.min(r.V / 6, 1.03);
@@ -259,53 +259,53 @@
     needles.scale.target = -150 + 300 * Math.min(mShown / 5, 1.02);
 
     var ap = $('ammPlate');
-    if (r.over) { ap.textContent = 'АСЫП КЕТТІ!'; ap.classList.add('is-bad'); }
-    else { ap.textContent = fmt(r.I, r.dec) + ' А'; ap.classList.remove('is-bad'); }
-    $('voltPlate').textContent = fmt(r.V, 2) + ' В';
-    $('scalePlate').textContent = fmt(mShown, 3) + ' кг';
+    if (r.over) { ap.textContent = 'OVERLOAD!'; ap.classList.add('is-bad'); }
+    else { ap.textContent = fmt(r.I, r.dec) + ' A'; ap.classList.remove('is-bad'); }
+    $('voltPlate').textContent = fmt(r.V, 2) + ' V';
+    $('scalePlate').textContent = fmt(mShown, 3) + ' kg';
 
-    // ток ағыны
+    // current flow
     flowing = S.closed && r.connected && r.I > 0;
     var fl = $('flow');
     fl.classList.toggle('is-on', flowing);
     fl.style.setProperty('--flow-dur', Math.max(0.25, 1.6 - r.I * 2.2).toFixed(2) + 's');
     $('lamp').setAttribute('fill', S.closed ? 'url(#g-lamp-on)' : '#4a1a12');
 
-    // тұтқа, кілт
+    // knob, switch
     $('knobPointer').setAttribute('transform', 'rotate(' + (-135 + 270 * S.U / 6).toFixed(1) + ' 146 340)');
     $('knob').setAttribute('aria-valuenow', S.U.toFixed(1));
-    $('knob').setAttribute('aria-valuetext', fmt(S.U, 1) + ' вольт');
+    $('knob').setAttribute('aria-valuetext', fmt(S.U, 1) + ' volts');
     $('uRange').value = S.U;
-    $('uOut').textContent = fmt(S.U, 1) + ' В';
+    $('uOut').textContent = fmt(S.U, 1) + ' V';
     $('blade').setAttribute('transform', S.closed ? 'rotate(0 300 186)' : 'rotate(-58 300 186)');
     $('switch').setAttribute('aria-checked', String(S.closed));
-    var bs = $('btnSwitch'); bs.setAttribute('aria-pressed', String(S.closed)); bs.textContent = S.closed ? 'Тұйықталған' : 'Ажыратулы';
+    var bs = $('btnSwitch'); bs.setAttribute('aria-pressed', String(S.closed)); bs.textContent = S.closed ? 'Closed' : 'Open';
 
-    // батырмалар
+    // buttons
     $('btnScale').disabled = !c;
-    $('btnScale').textContent = S.loc === 'scale' ? 'Үстелге қайтару' : 'Таразыға қою';
+    $('btnScale').textContent = S.loc === 'scale' ? 'Back to bench' : 'Put on scales';
     $('btnMass').disabled = !(c && S.loc === 'scale');
     $('btnRecord').disabled = !(r.connected && S.closed && S.U > 0 && !r.over);
 
-    // хабарлама
+    // message
     var msg = '', warn = false;
-    if (!c) msg = 'Сөреден катушканы таңда: ол жұмыс үстеліне қойылады.';
-    else if (S.loc === 'scale') msg = 'Катушка таразыда, тізбек үзілген. Өлшеу үшін үстелге қайтар.';
-    else if (!S.closed) msg = 'Кілтті тұйықта: рубильникті немесе «Кілт» батырмасын бас.';
-    else if (r.over) { msg = 'Амперметрдің шегі жетпейді! Шекті 1 А-ге ауыстыр немесе кернеуді азайт.'; warn = true; }
-    else if (S.U === 0) msg = 'Тұтқаны бұрап, кернеуді бер.';
-    else msg = 'Көрсеткіштерді оқып, «Журналға жазу» батырмасын бас. Кернеуді өзгертіп, тағы өлше.';
+    if (!c) msg = 'Pick a coil from the shelf and it will be placed on the workbench.';
+    else if (S.loc === 'scale') msg = 'The coil is on the scales, so the circuit is broken. Put it back on the bench to measure.';
+    else if (!S.closed) msg = 'Close the switch: click the knife switch or the “Switch” button.';
+    else if (r.over) { msg = 'The current is off the ammeter’s scale! Switch to the 1 A range or turn the voltage down.'; warn = true; }
+    else if (S.U === 0) msg = 'Turn the knob to apply a voltage.';
+    else msg = 'Read the meters and press “Log reading”. Then change the voltage and measure again.';
     var bm = $('benchMsg'); bm.textContent = msg; bm.classList.toggle('is-warn', warn);
-    $('benchNote').textContent = c ? ('Катушка №' + c.n + ' · ' + MAT[c.mat].name + (S.temp === 80 ? ' · 80 °C' : '')) : 'Сөреден катушка таңда';
+    $('benchNote').textContent = c ? ('Coil #' + c.n + ' · ' + MAT[c.mat].name + (S.temp === 80 ? ' · 80 °C' : '')) : 'Pick a coil from the shelf';
 
-    // материал
+    // material
     if (c) {
       var M = MAT[c.mat];
       $('matName').textContent = M.name; $('matRho').textContent = M.rhoTxt;
-      $('matD').textContent = M.D + ' кг/м³'; $('matA').textContent = M.aTxt;
+      $('matD').textContent = M.D + ' kg/m³'; $('matA').textContent = M.aTxt;
     } else { ['matName', 'matRho', 'matD', 'matA'].forEach(function (id) { $(id).textContent = '—'; }); }
 
-    // термометр
+    // thermometer
     var th = $('thermo');
     if (S.temp === 80) { th.setAttribute('y', '22'); th.setAttribute('height', '76'); }
     else { th.setAttribute('y', '64'); th.setAttribute('height', '34'); }
@@ -313,15 +313,15 @@
     renderJournal();
     renderSteps();
     $('solvedCount').textContent = Object.keys(S.solved).length + ' / 5';
-    $('ckCoil').textContent = c ? 'Катушка №' + c.n + ' · ' + MAT[c.mat].name : 'Катушка №—';
+    $('ckCoil').textContent = c ? 'Coil #' + c.n + ' · ' + MAT[c.mat].name : 'Coil #—';
   }
 
   function renderJournal() {
     var c = S.active, rows = c ? (S.journal[c] || []) : [];
-    $('jrCoil').textContent = c ? ('катушка №' + c + ' · ' + MAT[coil(c).mat].name) : 'катушка таңдалмаған';
+    $('jrCoil').textContent = c ? ('coil #' + c + ' · ' + MAT[coil(c).mat].name) : 'no coil selected';
     var ol = $('jrRows');
-    if (!c) { ol.innerHTML = '<li class="empty">Алдымен катушканы таңда…</li>'; }
-    else if (!rows.length) { ol.innerHTML = '<li class="empty">Әзірге жазба жоқ…</li>'; }
+    if (!c) { ol.innerHTML = '<li class="empty">Pick a coil first…</li>'; }
+    else if (!rows.length) { ol.innerHTML = '<li class="empty">No entries yet…</li>'; }
     else {
       var html = '';
       rows.forEach(function (r, i) {
@@ -331,7 +331,7 @@
       ol.innerHTML = html;
     }
     var m = c ? S.mass[c] : null;
-    $('jrMass').textContent = 'm = ' + (m != null ? fmt(m, 3) : '…') + ' кг';
+    $('jrMass').textContent = 'm = ' + (m != null ? fmt(m, 3) : '…') + ' kg';
   }
 
   function renderSteps() {
@@ -350,7 +350,7 @@
     });
   }
 
-  // ---------- Әрекеттер ----------
+  // ---------- Actions ----------
   function pick(n) {
     if (S.active === n) {
       if (S.loc === 'scale') { S.loc = 'bench'; sfx.thunk(); }
@@ -374,7 +374,7 @@
   function record() {
     var r = reading(); if ($('btnRecord').disabled) return;
     var list = S.journal[S.active] = S.journal[S.active] || [];
-    if (list.length >= MAXROWS) { toast('Журнал толды (' + MAXROWS + ' жол). Соңғы жолды өшіріп, қайта жаз.'); return; }
+    if (list.length >= MAXROWS) { toast('The logbook is full (' + MAXROWS + ' lines). Delete the last line to log again.'); return; }
     list.push({ U: r.V, I: r.I, dec: r.dec, T: S.temp, fresh: true });
     save(); sfx.pencil(); update();
   }
@@ -387,7 +387,7 @@
   function recordMass() {
     if (!(S.active && S.loc === 'scale')) return;
     S.mass[S.active] = Number((coil(S.active).m * S.noiseM).toFixed(3));
-    save(); sfx.pencil(); update(); toast('Масса журналға жазылды.');
+    save(); sfx.pencil(); update(); toast('Mass logged.');
   }
   function undo() {
     var list = S.active ? S.journal[S.active] : null;
@@ -395,15 +395,15 @@
     list.pop(); save(); update();
   }
   function copyTSV() {
-    if (!S.active) { toast('Алдымен катушканы таңда.'); return; }
+    if (!S.active) { toast('Pick a coil first.'); return; }
     var c = coil(S.active), M = MAT[c.mat], rows = S.journal[c.n] || [];
-    var t = 'Катушка №' + c.n + '\t' + M.name + '\n' +
-      'ρ, Ом·м\t' + String(M.rho).replace('.', ',') + '\n' +
-      'D, кг/м³\t' + M.D + '\n' +
-      'm, кг\t' + (S.mass[c.n] != null ? fmt(S.mass[c.n], 3) : '') + '\n\n' +
-      '№\tU, В\tI, А\tt, °C\n';
+    var t = 'Coil #' + c.n + '\t' + M.name + '\n' +
+      'ρ, Ω·m\t' + String(M.rho) + '\n' +
+      'D, kg/m³\t' + M.D + '\n' +
+      'm, kg\t' + (S.mass[c.n] != null ? fmt(S.mass[c.n], 3) : '') + '\n\n' +
+      '#\tU, V\tI, A\tt, °C\n';
     rows.forEach(function (r, i) { t += (i + 1) + '\t' + fmt(r.U, 2) + '\t' + fmt(r.I, r.dec || 3) + '\t' + r.T + '\n'; });
-    var done = function () { toast('Көшірілді. Excel-ге қойыңыз (Ctrl+V).'); };
+    var done = function () { toast('Copied. Paste it into Excel (Ctrl+V).'); };
     if (navigator.clipboard && navigator.clipboard.writeText) {
       navigator.clipboard.writeText(t).then(done, function () { fallbackCopy(t); done(); });
     } else { fallbackCopy(t); done(); }
@@ -413,33 +413,33 @@
     document.body.appendChild(ta); ta.select(); try { document.execCommand('copy'); } catch (e) {} document.body.removeChild(ta);
   }
 
-  // тексеру
+  // answer check
   function resetStamp() { var s = $('stamp'); s.className = 'stamp'; s.textContent = ''; $('ckFb').textContent = ''; }
   function showStamp(ok, quiet) {
     var s = $('stamp'); s.className = 'stamp'; void s.offsetWidth;
-    s.textContent = ok ? 'Дұрыс' : 'Қайта есепте';
+    s.textContent = ok ? 'Correct' : 'Try again';
     s.className = 'stamp show ' + (ok ? 'is-ok' : 'is-bad');
     if (!quiet) { sfx.stamp(); setTimeout(ok ? sfx.ok : sfx.bad, 120); }
   }
   function check(e) {
     e.preventDefault();
-    if (!S.active) { toast('Алдымен катушканы таңда.'); return; }
+    if (!S.active) { toast('Pick a coil first.'); return; }
     var c = coil(S.active), L = parseNum($('inL').value), D = parseNum($('inD').value);
-    if (!(L > 0) || !(D > 0)) { $('ckFb').textContent = 'Екі өрісті де сан түрінде толтыр (мысалы, 123,4).'; resetStampOnly(); return; }
+    if (!(L > 0) || !(D > 0)) { $('ckFb').textContent = 'Fill in both fields with numbers (for example 123.4).'; resetStampOnly(); return; }
     var eL = Math.abs(L - c.l) / c.l * 100, eD = Math.abs(D - c.d) / c.d * 100;
     var okL = eL <= TOL, okD = eD <= TOL, fb = '';
     if (okL && okD) {
       S.solved[c.n] = { l: fmt(L, 1), d: fmt(D, 2) }; save();
-      fb = 'Затбелгі катушкаға ілінді. Келесі катушканы ал!';
+      fb = 'The new label is on the coil. Take the next one!';
       renderShelf();
     } else {
       delete S.solved[c.n]; save();
-      if (!okL && !okD) fb = 'l мен d екеуі де сәйкес келмейді.';
-      else if (!okL) fb = 'Ұзындық l сәйкес келмейді, d дұрыс.';
-      else fb = 'Диаметр d сәйкес келмейді. Миллиметрге айналдыруды тексер.';
+      if (!okL && !okD) fb = 'Neither l nor d matches.';
+      else if (!okL) fb = 'The length l doesn’t match; d is right.';
+      else fb = 'The diameter d doesn’t match. Check your conversion to millimetres.';
       var hot = (S.journal[c.n] || []).some(function (r) { return r.T === 80; });
-      if (hot && !okL) fb += ' Журналда 80 °C-та жазылған өлшемдер бар: кедергі өзгерген!';
-      if (S.mass[c.n] == null) fb += ' Массаны таразыда өлшедің бе?';
+      if (hot && !okL) fb += ' Some readings were logged at 80 °C, and the resistance has changed!';
+      if (S.mass[c.n] == null) fb += ' Did you weigh the coil?';
       renderShelf();
     }
     $('ckFb').textContent = fb;
@@ -448,11 +448,11 @@
   }
   function resetStampOnly() { var s = $('stamp'); s.className = 'stamp'; s.textContent = ''; }
 
-  // тост
+  // toast
   var tt;
   function toast(t) { var el = $('toast'); el.textContent = t; el.classList.add('show'); clearTimeout(tt); tt = setTimeout(function () { el.classList.remove('show'); }, 2600); }
 
-  // ---------- Тұтқаны бұрау ----------
+  // ---------- Turning the knob ----------
   function knobDrag() {
     var svg = $('benchSvg'), knob = $('knob'), drag = false;
     function toU(ev) {
@@ -476,7 +476,7 @@
     });
   }
 
-  // ---------- Оқиғалар ----------
+  // ---------- Events ----------
   function bind() {
     $('shelf').addEventListener('click', function (e) { var b = e.target.closest('.coil-btn'); if (b) pick(Number(b.dataset.coil)); });
     $('uRange').addEventListener('input', function (e) { setU(Number(e.target.value)); });
@@ -498,7 +498,7 @@
         S.temp = Number(b.dataset.temp);
         document.querySelectorAll('[data-temp]').forEach(function (x) { x.setAttribute('aria-pressed', String(x === b)); });
         freshNoise(); renderBench(); update();
-        if (S.temp === 80) toast('Катушка 80 °C-қа дейін қызды. Кедергіні қайта өлшеп көр.');
+        if (S.temp === 80) toast('The coil has warmed up to 80 °C. Measure its resistance again.');
       });
     });
     $('btnRecord').addEventListener('click', record);
@@ -511,7 +511,7 @@
     $('btnSound').addEventListener('click', function () {
       S.sound = !S.sound; save();
       this.setAttribute('aria-pressed', String(S.sound));
-      this.setAttribute('aria-label', S.sound ? 'Дыбысты өшіру' : 'Дыбысты қосу');
+      this.setAttribute('aria-label', S.sound ? 'Mute sound' : 'Turn sound on');
       $('soundWave').style.display = S.sound ? '' : 'none';
     });
     $('btnReset').addEventListener('click', function () {
@@ -519,7 +519,7 @@
       S.journal = {}; S.mass = {}; S.solved = {}; S.active = null; S.loc = 'shelf'; S.U = 0; S.closed = false; S.everClosed = false; S.temp = 20;
       document.querySelectorAll('[data-temp]').forEach(function (x) { x.setAttribute('aria-pressed', String(x.dataset.temp === '20')); });
       $('inL').value = ''; $('inD').value = ''; resetStamp();
-      save(); renderShelf(); renderBench(); renderScale(); update(); toast('Зертхана басынан басталды.');
+      save(); renderShelf(); renderBench(); renderScale(); update(); toast('The lab has been reset.');
     });
     document.addEventListener('keydown', function (e) {
       if (e.target.matches('input, textarea')) return;
@@ -530,11 +530,11 @@
   function confirmReset() {
     var now = Date.now();
     if (now - resetArmed < 3000) { resetArmed = 0; return true; }
-    resetArmed = now; toast('Барлық жазба өшеді. Растау үшін «Қайта бастау»-ды тағы бас.');
+    resetArmed = now; toast('All entries will be erased. Press “Start over” again to confirm.');
     return false;
   }
 
-  // ---------- Іске қосу ----------
+  // ---------- Start ----------
   needles.amm.el = $('ammNeedle'); needles.volt.el = $('voltNeedle'); needles.scale.el = $('scaleNeedle');
   buildDial($('voltScale'), 6, 1, 5, 0);
   buildAmmDial(); buildScaleDial(); buildKnobTicks();

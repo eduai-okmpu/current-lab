@@ -1,10 +1,13 @@
 <!doctype html>
-<html lang="kk">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Катушкаға неше метр сым оралған? · Виртуалды зертхана 10.4</title>
-<meta name="description" content="Виртуалды зертхана: катушканы тарқатпай, кедергісі мен массасы арқылы сымның ұзындығы мен диаметрін анықта.">
+<title>How Many Metres of Wire Are on the Coil? · Lab 10.4 · CurrentLab</title>
+<meta name="description" content="Virtual workshop lab: find the length and diameter of the wire on a coil without unwinding it, using only its resistance and mass.">
+<meta property="og:title" content="How Many Metres of Wire Are on the Coil? · CurrentLab">
+<meta property="og:description" content="Measure resistance with a voltmeter and ammeter, weigh the coil, and work out the wire's length and diameter.">
+<meta name="theme-color" content="#1d140d">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Oswald:wght@400;500;600;700&family=PT+Mono&family=PT+Serif:ital,wght@0,400;0,700;1,400;1,700&display=swap">
@@ -13,7 +16,9 @@
 </head>
 <body>
 
-<!-- Ортақ SVG анықтамалары -->
+<a class="skip" href="#lab">Skip to the lab</a>
+
+<!-- Shared SVG definitions -->
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
   <defs>
     <linearGradient id="g-cu" x1="0" y1="0" x2="0" y2="1">
@@ -51,50 +56,67 @@
   </defs>
 </svg>
 
-<header class="topbar">
+<!-- Site navigation -->
+<nav class="sitebar" aria-label="Site">
+  <div class="sitebar__in">
+    <a class="brand" href="#top" aria-label="CurrentLab home">
+      <svg viewBox="0 0 32 32" width="30" height="30" aria-hidden="true"><rect x="3" y="4" width="6" height="24" rx="1.5" fill="#c9a25a"/><rect x="23" y="4" width="6" height="24" rx="1.5" fill="#c9a25a"/><rect x="9" y="8" width="14" height="16" fill="#b87333"/><path d="M11 8v16M14 8v16M17 8v16M20 8v16" stroke="#7a4316" stroke-width=".9"/></svg>
+      <span class="brand__name">Current<b>Lab</b></span>
+      <span class="brand__tag">virtual physics workshop</span>
+    </a>
+    <ul class="sitenav">
+      <li><a href="#lab" aria-current="page">Labs</a></li>
+      <li><a href="#teachers">For teachers</a></li>
+      <li><a href="#about">About</a></li>
+    </ul>
+  </div>
+</nav>
+
+<header class="topbar" id="top">
   <div class="topbar__left">
-    <div class="plate-no">№ 10.4</div>
+    <div class="plate-no">Lab 10.4</div>
     <div>
-      <h1 class="title">Катушкаға неше метр сым оралған?</h1>
-      <p class="subtitle">Шеберхана · затбелгісі жоғалған бес катушка · виртуалды зертхана</p>
+      <nav class="crumbs" aria-label="Breadcrumb"><a href="#lab">Labs</a><span aria-hidden="true">›</span><a href="#lab">Electricity</a><span aria-hidden="true">›</span><span>Resistance of a conductor</span></nav>
+      <h1 class="title">How many metres of wire are on the coil?</h1>
+      <p class="subtitle">The workshop · five coils with lost labels · Grades 8–10 · about 25 min</p>
     </div>
   </div>
   <div class="topbar__right">
-    <div class="counter" aria-live="polite"><span>Шешілді</span><b id="solvedCount">0 / 5</b></div>
-    <button class="btn btn--ghost" id="btnTask" type="button">Тапсырма</button>
-    <button class="btn btn--ghost btn--icon" id="btnSound" type="button" aria-label="Дыбысты өшіру" aria-pressed="true">
+    <div class="counter" aria-live="polite"><span>Solved</span><b id="solvedCount">0 / 5</b></div>
+    <button class="btn btn--ghost" id="btnTask" type="button">Task</button>
+    <button class="btn btn--ghost btn--icon" id="btnSound" type="button" aria-label="Mute sound" aria-pressed="true">
       <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z"/><path id="soundWave" d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg>
     </button>
-    <button class="btn btn--ghost" id="btnReset" type="button">Қайта бастау</button>
+    <button class="btn btn--ghost" id="btnReset" type="button">Start over</button>
   </div>
 </header>
 
-<main class="wrap">
+<main class="wrap" id="lab">
 
-  <!-- Қадамдар -->
-  <ol class="steps" id="steps" aria-label="Жұмыс қадамдары">
-    <li data-step="1"><span>1</span>Сөреден катушка ал</li>
-    <li data-step="2"><span>2</span>Кілтті тұйықта</li>
-    <li data-step="3"><span>3</span>U-ды өзгертіп, журналға жаз</li>
-    <li data-step="4"><span>4</span>Таразыда өлше</li>
-    <li data-step="5"><span>5</span>l мен d-ны есептеп, тексер</li>
+  <!-- Steps -->
+  <ol class="steps" id="steps" aria-label="Lab steps">
+    <li data-step="1"><span>1</span>Take a coil from the shelf</li>
+    <li data-step="2"><span>2</span>Close the switch</li>
+    <li data-step="3"><span>3</span>Vary U, log the readings</li>
+    <li data-step="4"><span>4</span>Weigh the coil</li>
+    <li data-step="5"><span>5</span>Work out l and d, check</li>
   </ol>
 
-  <!-- Сөре -->
+  <!-- Shelf -->
   <section class="shelf" aria-labelledby="shelfTitle">
-    <h2 class="sr-only" id="shelfTitle">Сөредегі катушкалар</h2>
+    <h2 class="sr-only" id="shelfTitle">Coils on the shelf</h2>
     <div class="shelf__row" id="shelf"></div>
     <div class="shelf__plank" aria-hidden="true"></div>
   </section>
 
   <div class="lab">
     <div class="main-col">
-    <!-- Жұмыс үстелі -->
+    <!-- Workbench -->
     <section class="panel bench" aria-labelledby="benchTitle">
-      <div class="panel__strip"><h2 id="benchTitle">Жұмыс үстелі · электр тізбегі</h2><span class="strip-note" id="benchNote">Сөреден катушка таңда</span></div>
+      <div class="panel__strip"><h2 id="benchTitle">Workbench · electric circuit</h2><span class="strip-note" id="benchNote">Pick a coil from the shelf</span></div>
       <div class="bench__stage">
-        <svg id="benchSvg" viewBox="0 0 1000 470" role="img" aria-label="Тізбек: ток көзі, кілт, амперметр, катушка және оған параллель қосылған вольтметр">
-          <!-- үстел беті -->
+        <svg id="benchSvg" viewBox="0 0 1000 470" role="img" aria-label="Circuit: power supply, switch, ammeter and coil in series, voltmeter in parallel with the coil">
+          <!-- bench top -->
           <rect x="0" y="0" width="1000" height="470" fill="#9a6a3e"/>
           <g opacity=".22" stroke="#4a2c14" stroke-width="1.2" fill="none">
             <path d="M0 40 C200 34 420 50 640 38 S900 46 1000 40"/><path d="M0 118 C260 110 520 126 760 112 S940 120 1000 116"/>
@@ -103,7 +125,7 @@
           </g>
           <rect x="0" y="0" width="1000" height="470" fill="url(#g-face)" opacity=".06"/>
 
-          <!-- Сымдар (астыңғы қабат) -->
+          <!-- Wires -->
           <g id="wires" fill="none" stroke-linecap="round">
             <path id="w1" d="M190 262 C190 200 250 196 300 186" stroke="#a8261c" stroke-width="7"/>
             <path id="w2" d="M382 186 C420 190 438 250 465 230" stroke="#a8261c" stroke-width="7"/>
@@ -119,16 +141,16 @@
             <path d="M898 310 C970 350 975 455 640 455 S70 450 90 262"/>
           </g>
 
-          <!-- Ток көзі -->
+          <!-- Power supply -->
           <g id="supply" filter="url(#f-shadow)">
             <rect x="28" y="268" width="236" height="160" rx="10" fill="url(#g-case)"/>
             <rect x="40" y="280" width="212" height="136" rx="6" fill="none" stroke="#5b4533" stroke-width="1.5"/>
-            <rect x="74" y="388" width="144" height="20" rx="3" fill="url(#g-brass)"/>
-            <text x="146" y="402.5" text-anchor="middle" class="svg-plate">ТОК КӨЗІ · 0–6 В</text>
+            <rect x="52" y="388" width="188" height="20" rx="3" fill="url(#g-brass)"/>
+            <text x="146" y="402.5" text-anchor="middle" class="svg-plate">POWER SUPPLY · 0–6 V</text>
             <circle id="lamp" cx="236" cy="302" r="8" fill="#4a1a12" stroke="#120c08" stroke-width="2"/>
-            <text x="222" y="306" text-anchor="end" class="svg-small" fill="#d9c7a4">ЖЕЛІ</text>
+            <text x="222" y="306" text-anchor="end" class="svg-small" fill="#d9c7a4">ON</text>
             <g id="knobTicks"></g>
-            <g id="knob" tabindex="0" role="slider" aria-label="Кернеу реттегіші" aria-valuemin="0" aria-valuemax="6" aria-valuenow="0" class="knob">
+            <g id="knob" tabindex="0" role="slider" aria-label="Voltage control" aria-valuemin="0" aria-valuemax="6" aria-valuenow="0" class="knob">
               <circle cx="146" cy="340" r="31" fill="url(#g-knob)" stroke="#0b0705" stroke-width="2"/>
               <circle cx="146" cy="340" r="22" fill="none" stroke="#6b5442" stroke-width="1" stroke-dasharray="2 3"/>
               <line id="knobPointer" x1="146" y1="340" x2="146" y2="314" stroke="#f1d48f" stroke-width="4" stroke-linecap="round"/>
@@ -137,8 +159,8 @@
           <g class="post"><circle cx="90" cy="262" r="10" fill="url(#g-brass)"/><circle cx="90" cy="262" r="4" fill="#1c1410"/><text x="90" y="290" text-anchor="middle" class="svg-pol">−</text></g>
           <g class="post"><circle cx="190" cy="262" r="10" fill="url(#g-brass)"/><circle cx="190" cy="262" r="4" fill="#a8261c"/><text x="190" y="290" text-anchor="middle" class="svg-pol" fill="#ff8a7a">+</text></g>
 
-          <!-- Кілт (рубильник) -->
-          <g id="switch" class="switch" tabindex="0" role="switch" aria-checked="false" aria-label="Кілт">
+          <!-- Knife switch -->
+          <g id="switch" class="switch" tabindex="0" role="switch" aria-checked="false" aria-label="Switch">
             <rect x="272" y="188" width="138" height="26" rx="4" fill="#2a1c12" filter="url(#f-shadow)"/>
             <rect x="280" y="194" width="122" height="14" rx="2" fill="#4a3424"/>
             <rect x="372" y="170" width="18" height="24" rx="2" fill="url(#g-brass)"/>
@@ -149,10 +171,10 @@
               <circle cx="378" cy="156" r="10" fill="url(#g-knob)"/>
             </g>
             <circle cx="300" cy="186" r="4" fill="#1c1410"/>
-            <text x="341" y="236" text-anchor="middle" class="svg-label">КІЛТ</text>
+            <text x="341" y="236" text-anchor="middle" class="svg-label">SWITCH</text>
           </g>
 
-          <!-- Амперметр -->
+          <!-- Ammeter -->
           <g id="ammeter" transform="translate(420 28)" filter="url(#f-shadow)">
             <rect width="180" height="184" rx="12" fill="url(#g-case)"/>
             <rect x="8" y="8" width="164" height="128" rx="6" fill="url(#g-face)"/>
@@ -162,13 +184,13 @@
               <circle cx="80" cy="128" r="7" fill="#1c1410"/>
             </g>
             <rect x="26" y="146" width="128" height="28" rx="4" fill="#120c08" stroke="#8d6a2c"/>
-            <text id="ammPlate" x="90" y="166" text-anchor="middle" class="svg-read">0,000 А</text>
+            <text id="ammPlate" x="90" y="166" text-anchor="middle" class="svg-read">0.000 A</text>
           </g>
           <g class="post"><circle cx="465" cy="226" r="10" fill="url(#g-brass)"/><circle cx="465" cy="226" r="4" fill="#a8261c"/></g>
           <g class="post"><circle cx="555" cy="226" r="10" fill="url(#g-brass)"/><circle cx="555" cy="226" r="4" fill="#1c1410"/></g>
           <text x="510" y="232" text-anchor="middle" class="svg-pol" fill="#2a1c12">+   −</text>
 
-          <!-- Вольтметр -->
+          <!-- Voltmeter -->
           <g id="voltmeter" transform="translate(760 28)" filter="url(#f-shadow)">
             <rect width="180" height="184" rx="12" fill="url(#g-case)"/>
             <rect x="8" y="8" width="164" height="128" rx="6" fill="url(#g-face)"/>
@@ -178,83 +200,82 @@
               <circle cx="80" cy="128" r="7" fill="#1c1410"/>
             </g>
             <rect x="26" y="146" width="128" height="28" rx="4" fill="#120c08" stroke="#8d6a2c"/>
-            <text id="voltPlate" x="90" y="166" text-anchor="middle" class="svg-read">0,00 В</text>
+            <text id="voltPlate" x="90" y="166" text-anchor="middle" class="svg-read">0.00 V</text>
           </g>
           <g class="post"><circle cx="805" cy="226" r="10" fill="url(#g-brass)"/><circle cx="805" cy="226" r="4" fill="#a8261c"/></g>
           <g class="post"><circle cx="885" cy="226" r="10" fill="url(#g-brass)"/><circle cx="885" cy="226" r="4" fill="#1c1410"/></g>
           <text x="845" y="232" text-anchor="middle" class="svg-pol" fill="#2a1c12">+   −</text>
 
-          <!-- Үстелдегі катушка -->
+          <!-- Coil on the bench -->
           <g id="benchCoil"></g>
         </svg>
       </div>
 
       <div class="controls">
         <div class="ctrl ctrl--u">
-          <label for="uRange">Кернеу U</label>
+          <label for="uRange">Voltage U</label>
           <div class="ctrl__row">
-            <button class="btn btn--small" id="uMinus" type="button" aria-label="Кернеуді 0,1 В азайту">−</button>
+            <button class="btn btn--small" id="uMinus" type="button" aria-label="Decrease voltage by 0.1 V">−</button>
             <input type="range" id="uRange" min="0" max="6" step="0.1" value="0">
-            <button class="btn btn--small" id="uPlus" type="button" aria-label="Кернеуді 0,1 В арттыру">+</button>
-            <output id="uOut" for="uRange">0,0 В</output>
+            <button class="btn btn--small" id="uPlus" type="button" aria-label="Increase voltage by 0.1 V">+</button>
+            <output id="uOut" for="uRange">0.0 V</output>
           </div>
         </div>
         <div class="ctrl">
-          <span class="ctrl__label">Кілт</span>
-          <button class="btn btn--toggle" id="btnSwitch" type="button" aria-pressed="false">Ажыратулы</button>
+          <span class="ctrl__label">Switch</span>
+          <button class="btn btn--toggle" id="btnSwitch" type="button" aria-pressed="false">Open</button>
         </div>
         <div class="ctrl">
-          <span class="ctrl__label" id="rangeLbl">Амперметр шегі</span>
+          <span class="ctrl__label" id="rangeLbl">Ammeter range</span>
           <div class="seg" role="group" aria-labelledby="rangeLbl">
-            <button type="button" data-range="0.25" aria-pressed="false">0,25 А</button>
-            <button type="button" data-range="1" aria-pressed="true">1 А</button>
+            <button type="button" data-range="0.25" aria-pressed="false">0.25 A</button>
+            <button type="button" data-range="1" aria-pressed="true">1 A</button>
           </div>
         </div>
         <div class="ctrl ctrl--rec">
-          <button class="btn btn--brass" id="btnRecord" type="button">Журналға жазу</button>
+          <button class="btn btn--brass" id="btnRecord" type="button">Log reading</button>
         </div>
       </div>
       <p class="msg" id="benchMsg" role="status" aria-live="polite"></p>
     </section>
 
     <div class="lower">
-    <!-- Журнал -->
+    <!-- Logbook -->
     <section class="panel journal" aria-labelledby="jrTitle">
-      <div class="panel__strip"><h2 id="jrTitle">Өлшеу журналы</h2><span class="strip-note" id="jrCoil">катушка таңдалмаған</span></div>
+      <div class="panel__strip"><h2 id="jrTitle">Lab logbook</h2><span class="strip-note" id="jrCoil">no coil selected</span></div>
       <div class="paper">
-        <div class="paper__head"><span>№</span><span>U, В</span><span>I, А</span><span>t</span></div>
+        <div class="paper__head"><span>#</span><span>U, V</span><span>I, A</span><span>t</span></div>
         <ol class="paper__rows" id="jrRows"></ol>
-        <p class="paper__mass" id="jrMass">m = … кг</p>
+        <p class="paper__mass" id="jrMass">m = … kg</p>
       </div>
       <div class="journal__btns">
-        <button class="btn" id="btnUndo" type="button">Соңғы жолды өшіру</button>
-        <button class="btn" id="btnCopy" type="button">Excel-ге көшіру</button>
+        <button class="btn" id="btnUndo" type="button">Delete last line</button>
+        <button class="btn" id="btnCopy" type="button">Copy to Excel</button>
       </div>
     </section>
 
-    <!-- Тексеру -->
+    <!-- Check -->
     <section class="panel check" aria-labelledby="ckTitle">
-      <div class="panel__strip"><h2 id="ckTitle">Жаңа затбелгі</h2><span class="strip-note">ауытқу ≤ 2 %</span></div>
+      <div class="panel__strip"><h2 id="ckTitle">New label</h2><span class="strip-note">tolerance ≤ 2 %</span></div>
       <form class="tag" id="checkForm" novalidate>
         <div class="tag__hole" aria-hidden="true"></div>
-        <p class="tag__title" id="ckCoil">Катушка №—</p>
-        <label class="tag__field"><span>Сым ұзындығы l, м</span><input id="inL" inputmode="decimal" autocomplete="off" placeholder="0,0"></label>
-        <label class="tag__field"><span>Сым диаметрі d, мм</span><input id="inD" inputmode="decimal" autocomplete="off" placeholder="0,00"></label>
-        <button class="btn btn--red" type="submit" id="btnCheck">Тексеру</button>
+        <p class="tag__title" id="ckCoil">Coil #—</p>
+        <label class="tag__field"><span>Wire length l, m</span><input id="inL" inputmode="decimal" autocomplete="off" placeholder="0.0"></label>
+        <label class="tag__field"><span>Wire diameter d, mm</span><input id="inD" inputmode="decimal" autocomplete="off" placeholder="0.00"></label>
+        <button class="btn btn--red" type="submit" id="btnCheck">Check</button>
         <div class="stamp" id="stamp" aria-live="polite"></div>
         <p class="tag__fb" id="ckFb"></p>
       </form>
     </section>
-
     </div>
     </div>
 
-    <!-- Оң жақ баған -->
+    <!-- Right column -->
     <aside class="side">
       <section class="panel" aria-labelledby="scaleTitle">
-        <div class="panel__strip"><h2 id="scaleTitle">Таразы</h2></div>
+        <div class="panel__strip"><h2 id="scaleTitle">Scales</h2></div>
         <div class="scale">
-          <svg id="scaleSvg" viewBox="0 0 300 300" role="img" aria-label="Механикалық таразы">
+          <svg id="scaleSvg" viewBox="0 0 300 300" role="img" aria-label="Mechanical scales">
             <rect x="0" y="0" width="300" height="300" fill="#9a6a3e"/>
             <g filter="url(#f-shadow)">
               <rect x="120" y="70" width="60" height="30" fill="#2a1c12"/>
@@ -264,32 +285,32 @@
               <circle cx="150" cy="182" r="68" fill="url(#g-face)"/>
             </g>
             <g id="scaleTicks"></g>
-            <text x="150" y="160" text-anchor="middle" class="svg-sym" style="font-size:14px">кг</text>
+            <text x="150" y="160" text-anchor="middle" class="svg-sym" style="font-size:14px">kg</text>
             <g id="scaleNeedle"><line x1="150" y1="182" x2="150" y2="122" stroke="#a8261c" stroke-width="2.4" stroke-linecap="round"/></g>
             <circle cx="150" cy="182" r="6" fill="#1c1410"/>
             <rect x="96" y="232" width="108" height="26" rx="4" fill="#120c08" stroke="#8d6a2c"/>
-            <text id="scalePlate" x="150" y="250.5" text-anchor="middle" class="svg-read">0,000 кг</text>
+            <text id="scalePlate" x="150" y="250.5" text-anchor="middle" class="svg-read">0.000 kg</text>
             <g id="scaleCoil"></g>
           </svg>
           <div class="scale__btns">
-            <button class="btn btn--brass" id="btnScale" type="button" disabled>Таразыға қою</button>
-            <button class="btn" id="btnMass" type="button" disabled>Массаны жазу</button>
+            <button class="btn btn--brass" id="btnScale" type="button" disabled>Put on scales</button>
+            <button class="btn" id="btnMass" type="button" disabled>Log mass</button>
           </div>
         </div>
       </section>
 
       <section class="panel plate" aria-labelledby="matTitle">
-        <div class="panel__strip"><h2 id="matTitle">Материал анықтамасы</h2></div>
+        <div class="panel__strip"><h2 id="matTitle">Material data</h2></div>
         <dl class="mat" id="matCard">
-          <div><dt>Материал</dt><dd id="matName">—</dd></div>
-          <div><dt>Меншікті кедергі ρ</dt><dd id="matRho">—</dd></div>
-          <div><dt>Тығыздық D</dt><dd id="matD">—</dd></div>
-          <div><dt>Темп. коэфф. α</dt><dd id="matA">—</dd></div>
+          <div><dt>Material</dt><dd id="matName">—</dd></div>
+          <div><dt>Resistivity ρ</dt><dd id="matRho">—</dd></div>
+          <div><dt>Density D</dt><dd id="matD">—</dd></div>
+          <div><dt>Temp. coeff. α</dt><dd id="matA">—</dd></div>
         </dl>
       </section>
 
       <section class="panel" aria-labelledby="tempTitle">
-        <div class="panel__strip"><h2 id="tempTitle">Температура</h2><span class="strip-note">қосымша</span></div>
+        <div class="panel__strip"><h2 id="tempTitle">Temperature</h2><span class="strip-note">extension</span></div>
         <div class="temp">
           <svg viewBox="0 0 40 120" width="30" height="90" aria-hidden="true">
             <rect x="14" y="6" width="12" height="88" rx="6" fill="#f3e9d2" stroke="#2a1c12" stroke-width="2"/>
@@ -297,19 +318,20 @@
             <rect id="thermo" x="17" y="64" width="6" height="34" rx="3" fill="#a8261c"/>
           </svg>
           <div class="temp__body">
-            <div class="seg seg--wide" role="group" aria-label="Температура">
+            <div class="seg seg--wide" role="group" aria-label="Temperature">
               <button type="button" data-temp="20" aria-pressed="true">20 °C</button>
               <button type="button" data-temp="80" aria-pressed="false">80 °C</button>
             </div>
-            <p class="temp__note">Ыстық катушканың кедергісі қалай өзгереді? Есептелген ұзындық ше?</p>
+            <p class="temp__note">What happens to the resistance of a hot coil? And to the length you calculate?</p>
           </div>
         </div>
       </section>
-    <!-- Формулалар -->
+
+    <!-- Reference -->
     <section class="panel hints" aria-labelledby="hTitle">
-      <div class="panel__strip"><h2 id="hTitle">Анықтамалық</h2></div>
+      <div class="panel__strip"><h2 id="hTitle">Reference</h2></div>
       <div class="hints__body">
-        <p class="hints__lead">Бастапқы формулалар:</p>
+        <p class="hints__lead">Starting formulas:</p>
         <div class="formulas">
           <div class="f"><i>R</i> = <i>ρ</i><span class="frac"><span><i>l</i></span><span><i>S</i></span></span></div>
           <div class="f"><i>m</i> = <i>D</i>·<i>S</i>·<i>l</i></div>
@@ -317,43 +339,70 @@
           <div class="f"><i>R</i> = <span class="frac"><span><i>U</i></span><span><i>I</i></span></span></div>
         </div>
         <details class="key">
-          <summary>Кілт: қорытынды формула (алдымен өзің шығар)</summary>
+          <summary>Key: final formulas (derive them yourself first)</summary>
           <div class="formulas">
             <div class="f"><i>l</i> = <span class="sqrt"><span class="frac"><span><i>R</i>·<i>m</i></span><span><i>ρ</i>·<i>D</i></span></span></span></div>
             <div class="f"><i>d</i> = <span class="sqrt"><span class="frac"><span>4<i>m</i></span><span><i>π</i>·<i>D</i>·<i>l</i></span></span></span></div>
           </div>
         </details>
         <div class="extra">
-          <p class="extra__t">Қосымша сұрақ</p>
-          <p>Катушка 80 °C-та өлшенсе, есептелген ұзындық артады ма, кемиді ме? Металдардың кедергісі температураға қалай тәуелді?</p>
+          <p class="extra__t">Extension question</p>
+          <p>If the coil is measured at 80 °C, will the calculated length come out longer or shorter? How does the resistance of a metal depend on temperature?</p>
         </div>
       </div>
     </section>
     </aside>
   </div>
-
 </main>
 
 <footer class="foot">
-  <span>Виртуалды зертхана · 10.4-эксперименттік есеп</span>
-  <span>Өлшеу нәтижелерін Excel кестесіне көшіріп, есептеулерді сонда жүргіз</span>
+  <div class="foot__in">
+    <section class="foot__col" id="about">
+      <a class="brand brand--foot" href="#top">
+        <svg viewBox="0 0 32 32" width="26" height="26" aria-hidden="true"><rect x="3" y="4" width="6" height="24" rx="1.5" fill="#c9a25a"/><rect x="23" y="4" width="6" height="24" rx="1.5" fill="#c9a25a"/><rect x="9" y="8" width="14" height="16" fill="#b87333"/></svg>
+        <span class="brand__name">Current<b>Lab</b></span>
+      </a>
+      <p>A virtual physics workshop: real-looking instruments, real measurement scatter, and problems you solve with your own hands and your own numbers. No sign-up, works in any browser.</p>
+    </section>
+    <section class="foot__col" id="teachers">
+      <h2>For teachers</h2>
+      <ul>
+        <li>Each pupil gets readings with natural scatter, so every logbook is slightly different.</li>
+        <li>“Copy to Excel” pastes the logbook straight into a spreadsheet for error analysis.</li>
+        <li>Progress is kept in the browser; “Start over” clears it for the next pupil.</li>
+      </ul>
+    </section>
+    <section class="foot__col">
+      <h2>About this lab</h2>
+      <dl class="foot__meta">
+        <div><dt>Lab</dt><dd>10.4 · Resistance of a conductor</dd></div>
+        <div><dt>Topic</dt><dd>Resistance, density, measurement errors</dd></div>
+        <div><dt>Level</dt><dd>Grades 8–10</dd></div>
+        <div><dt>Version</dt><dd>2.4 · updated November 2026</dd></div>
+      </dl>
+    </section>
+  </div>
+  <div class="foot__base">
+    <span>© 2026 CurrentLab · virtual physics workshop</span>
+    <span>Log your readings here and do the calculations in your spreadsheet</span>
+  </div>
 </footer>
 
 <dialog class="modal" id="taskDlg" aria-labelledby="taskTitle">
   <form method="dialog" class="modal__inner">
-    <div class="panel__strip"><h2 id="taskTitle">Тапсырма</h2></div>
+    <div class="panel__strip"><h2 id="taskTitle">Task</h2></div>
     <div class="modal__body">
-      <p><b>Жағдай.</b> Шеберханада сым оралған бес катушка бар. Олардың затбелгілері жоғалған, тек сымның материалы белгілі. Катушкаларды тарқатуға болмайды.</p>
-      <p><b>Мақсат.</b> Әр катушкадағы сымның ұзындығы <i>l</i> мен диаметрін <i>d</i> анықтау.</p>
+      <p><b>The situation.</b> The workshop has five coils of wire. Their labels have been lost; only the material of each wire is known. The coils must not be unwound.</p>
+      <p><b>Your goal.</b> Find the length <i>l</i> and diameter <i>d</i> of the wire on each coil.</p>
       <ol>
-        <li>Катушканы үстелге қойып, кілтті тұйықта. Кернеуді өзгертіп, кемінде 5 рет U мен I-ді журналға жаз.</li>
-        <li>Катушканы таразыға қойып, массасын жаз.</li>
-        <li>Кедергі мен масса формулаларынан <i>l</i> мен <i>S</i>-ті <i>R</i>, <i>m</i>, <i>ρ</i>, <i>D</i> арқылы өрнекте.</li>
-        <li><i>l</i>-ді 0,1 м-ге, <i>d</i>-ны 0,01 мм-ге дейін есептеп, «Жаңа затбелгіге» енгіз. Ауытқу 2 %-тен аспаса, жауап дұрыс.</li>
-        <li>Мыс пен алюминий катушкаларын салыстыр: массалары бірдей болса, қайсысында сым ұзынырақ болар еді? Неліктен?</li>
+        <li>Put a coil on the workbench and close the switch. Vary the voltage and log U and I at least 5 times.</li>
+        <li>Put the coil on the scales and log its mass.</li>
+        <li>Starting from the formulas for resistance and mass, express <i>l</i> and <i>S</i> in terms of <i>R</i>, <i>m</i>, <i>ρ</i> and <i>D</i>.</li>
+        <li>Calculate <i>l</i> to 0.1 m and <i>d</i> to 0.01 mm and write them on the “New label”. An answer within 2 % is accepted.</li>
+        <li>Compare the copper and aluminium coils: if their masses were equal, which would hold the longer wire? Why?</li>
       </ol>
     </div>
-    <div class="modal__foot"><button class="btn btn--brass" value="close">Түсінікті</button></div>
+    <div class="modal__foot"><button class="btn btn--brass" value="close">Got it</button></div>
   </form>
 </dialog>
 
