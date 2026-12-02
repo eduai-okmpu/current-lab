@@ -369,6 +369,8 @@ input[type=range]:focus-visible{outline:3px solid var(--brass);outline-offset:2p
 }
 .toast.show{opacity:1;transform:translate(-50%,0)}
 
+.nt{text-transform:none;letter-spacing:0;font-family:var(--f-body);font-style:italic;font-size:1.15em}
+
 /* ---------- Responsive ---------- */
 @media (max-width:1180px){
   .lab{grid-template-columns:minmax(0,1fr)}
@@ -391,6 +393,10 @@ input[type=range]:focus-visible{outline:3px solid var(--brass);outline-offset:2p
   .lower{grid-template-columns:minmax(0,1fr)}
   .coil-name{font-size:12px;left:2px}
   .ctrl--rec{margin-left:0;width:100%}
+  .btn--toggle{min-width:0}
+  .paper{padding-left:44px;background-image:linear-gradient(90deg, transparent 34px, #d98b80 34px, #d98b80 36px, transparent 36px),repeating-linear-gradient(var(--paper) 0 33px, var(--line) 33px 34px)}
+  .paper__rows li{font-size:19px}
+  .paper__head{font-size:11px;letter-spacing:.04em}
   .ctrl--rec .btn{width:100%}
 }
 @media (prefers-reduced-motion:reduce){
